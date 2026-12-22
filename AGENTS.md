@@ -36,10 +36,11 @@ Personal technical blog and portfolio for Nathan Orick ([nathanorick.com](https:
 
 ## Deployment & CI/CD
 - **Production (`.github/workflows/main.yml`)**: On push to `main`, builds with `JEKYLL_ENV=production`, syncs `_site/` to AWS S3, and invalidates AWS CloudFront cache.
-- **Drafts (`publish-drafts.yml`)**: Builds unpublished/drafts to a separate staging S3 bucket.
+- **Drafts (`publish-drafts.yml`)**: Builds unpublished/drafts to a separate staging S3 bucket (`https://content.nathanorick.com/drafts/`). Also supports `workflow_dispatch` to preview any branch (`gh workflow run publish-drafts.yml --ref <branch>`).
 - **Scheduled Posts (`schedule-posts.yml`)**: Daily GitHub Action cron at 06:00 UTC builds and deploys posts when their date is reached (`future: false`).
 
 ## Critical Rules for Agents
+- **Always Preview Before Publishing**: Never push site changes directly to `main` without Nathan's approval. Push changes to a feature branch, run `gh workflow run publish-drafts.yml --ref <branch>`, wait for it to finish, and send Nathan the preview link (`https://content.nathanorick.com/drafts/`) before merging/pushing to `main`.
 - **`_config.yml` Exclude List**: Non-site markdown or repo root files (like `AGENTS.md`, `CLAUDE.md`, etc.) MUST be added to `exclude:` in `_config.yml`, otherwise Jekyll will compile and publish them as public pages.
 - **Preserve Postfile Structure**: Do not flatten post subfolders into loose files when images or assets belong to the post.
 - **Do Not Edit `_site/` Directly**: `_site/` is generated output.
