@@ -1,0 +1,25 @@
+---
+export interface TocNode {
+  slug: string;
+  text: string;
+  depth: number;
+  children: TocNode[];
+}
+
+export interface Props {
+  nodes: TocNode[];
+}
+
+const { nodes } = Astro.props;
+---
+
+{nodes.length > 0 && (
+  <ul>
+    {nodes.map((node) => (
+      <li>
+        <a href={`#${node.slug}`}>{node.text}</a>
+        {node.children.length > 0 && <Astro.self nodes={node.children} />}
+      </li>
+    ))}
+  </ul>
+)}

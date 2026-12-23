@@ -1,0 +1,134 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { siteConfig } from '@/config';
+import { isDraftsIncluded } from '@/utils/content';
+import { resolveImage } from '@/utils/media';
+import { absoluteUrl, normalizeBase, withBase } from '@/utils/url';
+import '@/styles/main.scss';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  image?: ImageMetadata | string;
+  isArticle?: boolean;
+}
+
+const { title, description, image, isArticle = false } = Astro.props;
+const site = Astro.site ?? new URL('https://nathanorick.com');
+
+const pageTitle = title ? `${title} - ${siteConfig.title}` : siteConfig.title;
+const ogTitle = title ? `${title} | ${siteConfig.author.name}` : siteConfig.title;
+const rawDesc = description || siteConfig.plainDescription;
+const metaDescription = rawDesc.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, 200);
+
+const normalizedPathname = Astro.url.pathname;
+const canonicalUrl = new URL(normalizedPathname, site).toString();
+const base = normalizeBase();
+
+let ogImageUrl: string;
+let ogImageWidth: number | undefined;
+let ogImageHeight: number | undefined;
+
+if (typeof image === 'string' && /^https?:\/\//.test(image)) {
+  ogImageUrl = image;
+} else {
+  const sourceMeta: ImageMetadata =
+    image && typeof image !== 'string'
+      ? image
+      : resolveImage(typeof image === 'string' ? image : siteConfig.image);
+
+  const optimizedOg = await getImage({
+    src: sourceMeta,
+    width: Math.min(sourceMeta.width, 1200),
+    format: 'jpeg',
+    quality: 80,
+  });
+
+  const srcPath =
+    base !== '/' && optimizedOg.src.startsWith(base)
+      ? optimizedOg.src
+      : withBase(optimizedOg.src);
+  ogImageUrl = new URL(srcPath, site).toString();
+  ogImageWidth = optimizedOg.options.width ?? sourceMeta.width;
+  ogImageHeight =
+    optimizedOg.attributes.height
+      ? Number(optimizedOg.attributes.height)
+      : Math.round((sourceMeta.height / sourceMeta.width) * ogImageWidth);
+}
+
+const gaId = siteConfig.googleAnalyticsId;
+const showGA = import.meta.env.PROD && !isDraftsIncluded() && /^G-[A-Z0-9]+$/i.test(gaId);
+---
+
+<head prefix="og: http://ogp.me/ns#">
+  {showGA && (
+    <>
+      <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
+      <script is:inline define:vars={{ gaId }}>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', gaId);
+      </script>
+    </>
+  )}
+
+  <script is:inline async defer src="https://buttons.github.io/buttons.js"></script>
+  <script is:inline>
+    function initConfetti() {
+      const confettiCanvas = document.getElementById('confetti');
+      if (confettiCanvas && window.confetti) {
+        window.pageConfetti = window.confetti.create(confettiCanvas, { resize: true });
+      }
+    }
+    function onConfettiLoad() {
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initConfetti);
+      } else {
+        initConfetti();
+      }
+    }
+  </script>
+  <script is:inline async defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" onload="onConfettiLoad()"></script>
+
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="application-name" content={siteConfig.title} />
+  <meta name="apple-mobile-web-app-status-bar-style" content="#fff" />
+  <meta name="apple-mobile-web-app-title" content={siteConfig.title} />
+  <title>{pageTitle}</title>
+  <link rel="alternate" href={canonicalUrl} hreflang={siteConfig.lang} />
+  <link rel="canonical" href={canonicalUrl} />
+  <meta name="description" content={metaDescription} />
+  <meta name="referrer" content="no-referrer-when-downgrade" />
+  <meta property="og:site_name" content={siteConfig.title} />
+  <meta property="og:title" content={ogTitle} />
+  <meta property="og:type" content={isArticle ? 'article' : 'website'} />
+  <meta property="og:url" content={canonicalUrl} />
+  <meta property="og:description" content={metaDescription} />
+  <meta property="og:image" content={ogImageUrl} />
+  {ogImageWidth && <meta property="og:image:width" content={String(ogImageWidth)} />}
+  {ogImageHeight && <meta property="og:image:height" content={String(ogImageHeight)} />}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={ogTitle} />
+  <meta name="twitter:url" content={canonicalUrl} />
+  <meta name="twitter:description" content={metaDescription} />
+  <meta name="twitter:image" content={ogImageUrl} />
+  <link
+    rel="alternate"
+    type="application/rss+xml"
+    title={siteConfig.title}
+    href={absoluteUrl('/feed.xml', site)}
+  />
+  <link rel="apple-touch-icon" sizes="180x180" href={withBase('/assets/favicons/apple-touch-icon.png')} />
+  <link rel="icon" type="image/png" sizes="32x32" href={withBase('/assets/favicons/favicon-32x32.png')} />
+  <link rel="icon" type="image/png" sizes="16x16" href={withBase('/assets/favicons/favicon-16x16.png')} />
+  <link rel="manifest" href={withBase('/assets/favicons/site.webmanifest')} />
+  <link rel="mask-icon" href={withBase('/assets/favicons/safari-pinned-tab.svg')} color="#5bbad5" />
+  <meta name="msapplication-TileColor" content="#da532c" />
+  <meta name="theme-color" content="#2c2c2c" />
+</head>

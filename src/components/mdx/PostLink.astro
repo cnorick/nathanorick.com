@@ -1,0 +1,34 @@
+---
+import { getImage } from 'astro:assets';
+import { entrySlug, getVisiblePosts } from '@/utils/content';
+import { resolveImage } from '@/utils/media';
+import { withBase } from '@/utils/url';
+
+export interface Props {
+  postId: string;
+  anchor?: string;
+}
+
+const { postId, anchor } = Astro.props;
+const targetSlug = postId.replace(/^\/+|\/+$/g, '');
+
+const visiblePosts = await getVisiblePosts();
+const post = visiblePosts.find((p) => entrySlug(p) === targetSlug);
+
+if (!post) {
+  throw new Error(`PostLink target not found: "${postId}" (slug: "${targetSlug}")`);
+}
+
+const postUrl = withBase(`/${targetSlug}/${anchor ? `#${anchor}` : ''}`);
+const thumbSource = post.data.image
+  ? resolveImage(post.data.image, targetSlug)
+  : resolveImage('/assets/img/ogp.png');
+const thumb = await getImage({
+  src: thumbSource,
+  width: 100,
+  height: 100,
+  format: 'webp',
+});
+---
+
+<span><a class="link-summary-tooltip" href={postUrl}>{post.data.title}</a><span class="link-summary-tooltip-content"><img class="link-summary-image" src={thumb.src} width="50" height="50" alt="" loading="lazy" /><span class="link-summary-description">{post.data.description || ''}</span></span></span>

@@ -1,0 +1,18 @@
+---
+import { siteConfig } from '@/config';
+import { withBase } from '@/utils/url';
+
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="footer">
+  <div class="footer-links">
+    <a class="footer_item" href="http://www.linkedin.com/in/nathan-orick">linkedin</a>
+    <a class="footer_item" href="https://cnorick.github.io/markdown-cv/">resume</a>
+    <a class="footer_item" href={withBase('/contact/')}>contact</a>
+    <a class="footer_item" href={withBase('/terms/')}>terms</a>
+    <a class="footer_item" href={withBase('/feed.xml')}>rss</a>
+    <a class="footer_item" href="https://github.com/sponsors/cnorick">sponsor</a>
+  </div>
+  <span class="footer-copyright footer_item">&copy; {year} {siteConfig.author.name}</span>
+</footer>

@@ -1,77 +1,53 @@
-# Klisé
+# nathanorick.com
 
-Klisé is minimalist Jekyll theme for running a personal site and blog running on Jekyll.<br>
-For demo <a href="https://klise.now.sh" target="_blank" rel="noopener">klise.now.sh</a>
+Personal technical blog and portfolio for Nathan Orick, built with [Astro 5](https://astro.build), TypeScript, Sass, and MDX.
 
 ## Features
 
-- [x] Light & Dark Mode support :waxing_crescent_moon:
-- [x] Customizable (using `.scss`)
-- [x] Responsive (desktop, tab and mobile)
-- [x] Mobile First Design
-- [x] SEO Optimized
-- [x] Images of post Organized ([`jekyll-postfiles`](https://github.com/nhoizey/jekyll-postfiles))
-- [x] Generate Sitemap ([`jekyll-sitemap`](https://github.com/jekyll/jekyll-sitemap))
-- [x] RSS Feed ([`jekyll-feed`](https://github.com/jekyll/jekyll-feed))
-- [x] Syntax Highlighter ([`rouge`](https://github.com/rouge-ruby/rouge))
-- [x] Next & Previous Post
-- [x] Comment layout, enable in frontmatter if you wish
-- [x] Google analytics
-- [x] HTML Minify ([`jekyll-compress-html`](https://github.com/penibelst/jekyll-compress-html))
-- [x] W3C **Validated**
-- [x] Lighthouse and PageSpeed **Passed**
+- Light & dark mode toggle with flash-free initialization and per-page `force_theme`
+- Responsive WebP images (`astro:assets` + Sharp) and click-to-play H.264 `.mp4` clips with static posters
+- Masonry post galleries (`<Gallery />`)
+- Internal post hover preview cards (`<PostLink />`)
+- Collapsible table of contents and heading anchor links
+- Shiki syntax highlighting with copy-to-clipboard button
+- Client-side archive search (`/archive/` + `/search.json`)
+- RSS feed (`/feed.xml`) and sitemap (`/sitemap-index.xml`)
+- Utterances comments, Google Apps Script reactions + confetti, and Formspree contact form
+- Interactive telemetry dashboard support (`halloween-2026-recap`)
+- Optional GA4 analytics via `PUBLIC_GA_MEASUREMENT_ID` in production builds
 
-![Lighthouse Result](./lighthouse.png)
-
-## Backlogs
-
-- [ ] Intergrated with PhotoSwipe.
-- [ ] Add schema.org meta information.
-- [ ] Transform class selector to BEM metodology.
-
-## Installation
-
-Run local server:
+## Local Development
 
 ```bash
-$ git clone https://github.com/piharpi/jekyll-klise.git
-$ cd jekyll-klise
-$ bundle install
-$ bundle exec jekyll serve
+pnpm install
+pnpm dev          # includes drafts & future-dated posts
+pnpm dev:prod     # production visibility rules
+pnpm check        # Astro + TypeScript check
+pnpm build        # production build -> dist/
+pnpm build:drafts # staging preview build (base /drafts/) -> dist/
+pnpm preview      # preview built dist/ locally
 ```
 
-Navigate to `localhost:4000`. You're Welcome, Fork and be Stargazer.
+## Create a New Post
 
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/piharpi/jekyll-klise) [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/import/project?template=https://github.com/piharpi/jekyll-klise)
-
-## Generate new post
 ```bash
-$ thor jekyll:new Title of the new post
+pnpm new-post "Title of the New Post"
 ```
-## Limitation
 
-- Since [`jekyll-postfiles`](https://github.com/nhoizey/jekyll-postfiles#compatibility) plugin isn't supported by github pages, this cause will make your site problems, path broken or post images won't show up, you can host alternatively using likes [netlify.com](https://netlify.com), [vercel.com](https://vercel.com) or [surge.sh](https://surge.sh) services, which support 3rd party.
+This creates `src/content/posts/<slug>/index.mdx` scheduled for the next Monday with `published: false`.
 
-## Contributing
+## Converting GIFs or Raw Videos to Web MP4 + Poster
 
-If you see any typos or formatting errors in a post, or want to helping reduce backlogs or any other issue that needs to be addressed, please do not hesitate to open a pull request and fix it!, please read [contributing](./CONTRIBUTING.md) before PR.
+```bash
+# Convert GIF/video to web-friendly H.264 MP4
+ffmpeg -y -i input.gif -movflags +faststart -pix_fmt yuv420p \
+  -vf "scale='min(1080,iw)':-2,scale=trunc(iw/2)*2:trunc(ih/2)*2" \
+  -c:v libx264 -crf 24 -preset medium -an output.mp4
 
-Yeaaa feel free to open a pull request.
-## Support
+# Extract frame-0 poster image (named <stem>.poster.jpg)
+ffmpeg -y -i output.mp4 -vframes 1 -q:v 2 output.poster.jpg
+```
 
-[![ko-fi](https://www.ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/W7W7MJ4X) [![saweria.co](./assets/img/saweria-button.png)](https://saweria.co/piharpi)
 ## License
 
 This project is open source and available under the [MIT License](LICENSE).
-
-## How to Convert mp4s to gifs
-
-```bash
-ffmpeg -i in.mp4 -r 15 -vf scale=512:-1 out.gif
-```
-
-## How to remove image metadata
-
-```bash
-mogrify -strip ./*.jpg
-```

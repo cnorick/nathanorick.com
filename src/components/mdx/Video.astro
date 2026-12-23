@@ -1,0 +1,20 @@
+---
+export interface Props {
+  src: string;
+  title?: string;
+}
+
+const { src, title = 'YouTube video player' } = Astro.props;
+---
+
+<div class="video-container">
+  <iframe
+    width="560"
+    height="315"
+    style="max-width: 90vw; border: 0;"
+    src={src}
+    title={title}
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+    allowfullscreen
+  ></iframe>
+</div>

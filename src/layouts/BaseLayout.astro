@@ -1,0 +1,70 @@
+---
+import type { ImageMetadata } from 'astro';
+import Header from '@/components/Header.astro';
+import Navbar from '@/components/Navbar.astro';
+import Footer from '@/components/Footer.astro';
+import { siteConfig } from '@/config';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  image?: ImageMetadata | string;
+  fullWidth?: boolean;
+  forceTheme?: 'dark' | 'light';
+  isArticle?: boolean;
+}
+
+const {
+  title,
+  description,
+  image,
+  fullWidth = false,
+  forceTheme,
+  isArticle = false,
+} = Astro.props;
+
+const initialTheme = forceTheme ?? siteConfig.defaultMode;
+---
+
+<!DOCTYPE html>
+<html lang={siteConfig.lang}>
+  <Header title={title} description={description} image={image} isArticle={isArticle} />
+  <body
+    data-theme={initialTheme}
+    data-default-theme={siteConfig.defaultMode}
+    class="notransition"
+    data-force-theme={forceTheme}
+  >
+    <script is:inline>
+      (function () {
+        const body = document.body;
+        const forced = body.getAttribute('data-force-theme');
+        if (forced) {
+          if (forced === 'dark') body.setAttribute('data-theme', 'dark');
+          else body.removeAttribute('data-theme');
+          return;
+        }
+        const stored = localStorage.getItem('theme');
+        let systemTheme;
+        if (window.matchMedia) {
+          if (window.matchMedia('(prefers-color-scheme: dark)').matches) systemTheme = 'dark';
+          else if (window.matchMedia('(prefers-color-scheme: light)').matches) systemTheme = 'light';
+        }
+        const theme = stored || systemTheme || body.getAttribute('data-default-theme') || 'light';
+        if (theme === 'dark') body.setAttribute('data-theme', 'dark');
+        else body.removeAttribute('data-theme');
+      })();
+    </script>
+    <canvas id="confetti" class="confetti"></canvas>
+    <div class={`top-container${fullWidth ? ' full-width' : ''}`}>
+      <Navbar />
+      <div class="content-wrapper">
+        <slot />
+      </div>
+      <Footer />
+    </div>
+    <script>
+      import '@/scripts/main';
+    </script>
+  </body>
+</html>

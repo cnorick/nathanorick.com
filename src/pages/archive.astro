@@ -1,0 +1,110 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import { entrySlug, getVisiblePosts } from '@/utils/content';
+import { withBase } from '@/utils/url';
+
+const posts = await getVisiblePosts();
+const searchUrl = withBase('/search.json');
+
+const grouped: { year: number; items: typeof posts }[] = [];
+for (const post of posts) {
+  const year = post.data.date.getUTCFullYear();
+  let group = grouped.find((g) => g.year === year);
+  if (!group) {
+    group = { year, items: [] };
+    grouped.push(group);
+  }
+  group.items.push(post);
+}
+---
+
+<PageLayout title="Posts" description="All posts">
+  <div class="search-article">
+    <label for="search-input" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(128,128,128,0.8)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-search">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+    </label>
+    <input type="search" id="search-input" placeholder="Find some articles here" aria-label="Search" data-search-url={searchUrl} />
+  </div>
+
+  <ul id="search-results"></ul>
+
+  {grouped.map((group) => (
+    <>
+      <h2>{group.year}</h2>
+      {group.items.map((post) => (
+        <article class="post-item">
+          <h3 class="post-item-title">
+            <a href={withBase(`/${entrySlug(post)}/`)}>{post.data.title}</a>
+          </h3>
+        </article>
+      ))}
+    </>
+  ))}
+
+  <script>
+    interface SearchItem {
+      title: string;
+      tags: string;
+      url: string;
+      date: string;
+    }
+
+    const input = document.getElementById('search-input') as HTMLInputElement | null;
+    const resultsEl = document.getElementById('search-results');
+
+    if (input && resultsEl) {
+      const searchUrl = input.dataset.searchUrl || '/search.json';
+      let indexPromise: Promise<SearchItem[]> | null = null;
+
+      const loadIndex = () => {
+        if (!indexPromise) {
+          indexPromise = fetch(searchUrl)
+            .then((r) => r.json())
+            .catch(() => []);
+        }
+        return indexPromise;
+      };
+
+      const renderResults = (items: SearchItem[], query: string) => {
+        const trimmed = query.trim().toLowerCase();
+        resultsEl.innerHTML = '';
+        if (!trimmed) return;
+
+        const matches = items.filter((item) => {
+          return (
+            item.title.toLowerCase().includes(trimmed) ||
+            item.tags.toLowerCase().includes(trimmed)
+          );
+        });
+
+        if (matches.length === 0) {
+          const li = document.createElement('li');
+          li.textContent = 'No results found';
+          resultsEl.appendChild(li);
+          return;
+        }
+
+        for (const match of matches) {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = match.url;
+          a.textContent = match.title;
+          li.appendChild(a);
+          resultsEl.appendChild(li);
+        }
+      };
+
+      input.addEventListener('focus', () => {
+        void loadIndex();
+      });
+
+      input.addEventListener('input', async () => {
+        const items = await loadIndex();
+        renderResults(items, input.value);
+      });
+    }
+  </script>
+</PageLayout>

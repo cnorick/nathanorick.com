@@ -54,11 +54,11 @@ Use this guide whenever writing or editing posts for `nathanorick.com` so the co
 
 - **Spoken Emphasis**: Use `_italics_` or `*italics*` and `**bold**` the way you would stress words out loud (*"that's _all_ the physical parts, not just the circuitry"*, *"our line gets *long* on Halloween night"*).
 - **Parenthetical Asides**: Use conversational parentheticals for quick tangents, jokes, or tips—`(it's going up!)`, `(don't judge my work)`, `(if I can just find the time to finish it)`.
-- **Headings**: Notice that `_config.yml` sets `header_offset: 1` for Kramdown, so top-level sections in Markdown use `# Heading` (which renders as `<h2>`), subsections use `## Subheading` (`<h3>`), etc.
-- **Jekyll Includes**:
-  - Images/GIFs: `{% include picture.html relative_path="file.gif" alt=" descriptive alt text" %}`
-  - YouTube embeds: `{% include video.html src="https://www.youtube.com/embed/..." %}`
-  - Internal post links: `{% include post_link.html postId="/post-slug" %}`
+- **Headings**: Use standard Markdown hierarchy—top-level sections inside posts use `## Heading` (which renders as `<h2>`), subsections use `### Subheading` (`<h3>`), etc. The post title renders as `<h1>`.
+- **Astro MDX Components**:
+  - Images/MP4 clips: `<Picture post="post-slug" src="file.mp4" alt="descriptive alt text" />` (remember to include `<stem>.poster.jpg` for `.mp4` files!)
+  - YouTube embeds: `<Video src="https://www.youtube.com/embed/..." />`
+  - Internal post links: `<PostLink postId="/post-slug" />`
   - Callout boxes: `<div class="alert alert-primary">` or `<div class="alert alert-warning">`
-  - Galleries: `{% include gallery.html relative_folder=page.gallery_folder %}`
-- **Cross-Linking Series Posts**: When publishing a follow-up to an existing project (like the Halloween candy machine or Home Assistant guest mode), always link the new post back to the earlier posts *and* update the earlier posts + `_projects/` entry to point forward to the new one.
+  - Galleries: `<Gallery post="post-slug" />`
+- **Cross-Linking Series Posts**: When publishing a follow-up to an existing project (like the Halloween candy machine or Home Assistant guest mode), always link the new post back to the earlier posts *and* update the earlier posts + `src/content/projects/` entry to point forward to the new one.

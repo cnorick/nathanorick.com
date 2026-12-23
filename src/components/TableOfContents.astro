@@ -1,0 +1,70 @@
+---
+import type { MarkdownHeading } from 'astro';
+import TableOfContentsList, { type TocNode } from '@/components/TableOfContentsList.astro';
+
+export interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
+
+function buildTocTree(items: MarkdownHeading[]): TocNode[] {
+  const roots: TocNode[] = [];
+  const stack: TocNode[] = [];
+
+  for (const item of items) {
+    const node: TocNode = {
+      slug: item.slug,
+      text: item.text,
+      depth: item.depth,
+      children: [],
+    };
+
+    while (stack.length > 0 && stack[stack.length - 1].depth >= node.depth) {
+      stack.pop();
+    }
+
+    if (stack.length === 0) {
+      roots.push(node);
+    } else {
+      stack[stack.length - 1].children.push(node);
+    }
+
+    stack.push(node);
+  }
+
+  return roots;
+}
+
+const tocTree = buildTocTree(tocHeadings);
+---
+
+{tocTree.length > 0 && (
+  <>
+    <div id="toc-container" class="toc-container">
+      <div id="toc-toggle-button" class="toc-top-row">
+        <div class="toc-title">Contents</div>
+        <button class="toc-expander" type="button" aria-label="Toggle table of contents"></button>
+      </div>
+      <div id="toc-content" class="toc-content">
+        <TableOfContentsList nodes={tocTree} />
+      </div>
+    </div>
+    <script>
+      const container = document.getElementById('toc-container');
+      const toggleButton = document.getElementById('toc-toggle-button');
+      const content = document.getElementById('toc-content');
+      if (container && toggleButton && content) {
+        toggleButton.addEventListener('click', () => {
+          container.classList.toggle('active');
+          if (content.style.maxHeight) {
+            content.style.maxHeight = '';
+          } else {
+            content.style.maxHeight = `${content.scrollHeight}px`;
+          }
+        });
+      }
+    </script>
+  </>
+)}

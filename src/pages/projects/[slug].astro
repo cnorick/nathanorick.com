@@ -1,0 +1,57 @@
+---
+import { render } from 'astro:content';
+import PostLayout from '@/layouts/PostLayout.astro';
+import {
+  entrySlug,
+  getReadingTimeMinutes,
+  getVisibleProjects,
+  isEntryUnpublished,
+  type ProjectEntry,
+} from '@/utils/content';
+import { resolveImage } from '@/utils/media';
+
+export async function getStaticPaths() {
+  const projects = await getVisibleProjects();
+  return projects.map((project, idx) => {
+    const newer = idx > 0 ? projects[idx - 1] : undefined;
+    const older = idx < projects.length - 1 ? projects[idx + 1] : undefined;
+    return {
+      params: { slug: entrySlug(project) },
+      props: {
+        project,
+        previous: older ? { title: older.data.title, url: `/projects/${entrySlug(older)}/` } : undefined,
+        next: newer ? { title: newer.data.title, url: `/projects/${entrySlug(newer)}/` } : undefined,
+      },
+    };
+  });
+}
+
+interface Props {
+  project: ProjectEntry;
+  previous?: { title: string; url: string };
+  next?: { title: string; url: string };
+}
+
+const { project, previous, next } = Astro.props;
+const { Content, headings } = await render(project);
+const image = project.data.image ? resolveImage(project.data.image) : undefined;
+---
+
+<PostLayout
+  title={project.data.title}
+  description={project.data.description}
+  image={image}
+  date={project.data.date}
+  modified={project.data.modified}
+  tags={project.data.tags}
+  headings={headings}
+  readingTimeMinutes={getReadingTimeMinutes(project.body)}
+  includeToc={false}
+  reactions={project.data.reactions}
+  comments={project.data.comments}
+  unpublished={isEntryUnpublished(project)}
+  previous={previous}
+  next={next}
+>
+  <Content />
+</PostLayout>

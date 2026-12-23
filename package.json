@@ -1,0 +1,31 @@
+{
+  "name": "nathanorick.com",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.21.0",
+  "scripts": {
+    "dev": "INCLUDE_DRAFTS=true astro dev",
+    "dev:prod": "INCLUDE_DRAFTS=false astro dev",
+    "build": "astro build",
+    "build:drafts": "SITE_URL=https://content.nathanorick.com SITE_BASE=/drafts INCLUDE_DRAFTS=true astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "new-post": "node scripts/new-post.mjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.3.14",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^5.18.2",
+    "rehype-autolink-headings": "^7.1.0",
+    "rehype-slug": "^6.0.0",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.20.8",
+    "sass": "^1.109.0",
+    "typescript": "^5.9.3"
+  }
+}
