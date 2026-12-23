@@ -1,19 +1,5 @@
 import type { ImageMetadata } from 'astro';
-
-const postImageModules = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/content/posts/**/*.{jpg,JPG,jpeg,JPEG,png,PNG,webp,WEBP}',
-  { eager: true }
-);
-
-const postVideoModules = import.meta.glob<string>(
-  '/src/content/posts/**/*.{mp4,MP4}',
-  { eager: true, query: '?url', import: 'default' }
-);
-
-const globalImageModules = import.meta.glob<{ default: ImageMetadata }>(
-  '/src/assets/img/**/*.{jpg,JPG,jpeg,JPEG,png,PNG,webp,WEBP}',
-  { eager: true }
-);
+import { postImages, postVideos, globalImages } from 'virtual:site-media';
 
 function normalizeRel(p: string): string {
   return p.replace(/^\.?\//, '');
@@ -23,49 +9,49 @@ export function resolveImage(src: string, post?: string): ImageMetadata {
   if (src.startsWith('/assets/img/') || src.startsWith('assets/img/')) {
     const rel = src.replace(/^\/?assets\/img\//, '');
     const key = `/src/assets/img/${rel}`;
-    const mod = globalImageModules[key];
-    if (!mod) {
+    const img = globalImages[key];
+    if (!img) {
       throw new Error(`Global image not found: ${key} (requested as "${src}")`);
     }
-    return mod.default;
+    return img;
   }
 
   const rel = normalizeRel(src);
   const key = post ? `/src/content/posts/${post}/${rel}` : `/src/content/posts/${rel}`;
-  const mod = postImageModules[key];
-  if (!mod) {
+  const img = postImages[key];
+  if (!img) {
     throw new Error(`Post image not found: ${key} (post="${post}", src="${src}")`);
   }
-  return mod.default;
+  return img;
 }
 
 export function resolveVideo(src: string, post?: string): { videoUrl: string; poster: ImageMetadata } {
   const rel = normalizeRel(src);
   const key = post ? `/src/content/posts/${post}/${rel}` : `/src/content/posts/${rel}`;
-  const videoUrl = postVideoModules[key];
+  const videoUrl = postVideos[key];
   if (!videoUrl) {
     throw new Error(`Post video not found: ${key} (post="${post}", src="${src}")`);
   }
 
   const posterKey = key.replace(/\.mp4$/i, '.poster.jpg');
-  const posterMod = postImageModules[posterKey];
-  if (!posterMod) {
+  const poster = postImages[posterKey];
+  if (!poster) {
     throw new Error(`Video poster not found: ${posterKey} (for video "${key}")`);
   }
 
-  return { videoUrl, poster: posterMod.default };
+  return { videoUrl, poster };
 }
 
 export interface GalleryItem {
   kind: 'image' | 'video';
-  src: string; // relative path inside post folder
+  src: string;
 }
 
 export function getGalleryItems(post: string, folder: string = 'gallery'): GalleryItem[] {
   const prefix = `/src/content/posts/${post}/${normalizeRel(folder)}/`;
   const items: { filename: string; item: GalleryItem }[] = [];
 
-  for (const key of Object.keys(postImageModules)) {
+  for (const key of Object.keys(postImages)) {
     if (!key.startsWith(prefix)) continue;
     const filename = key.slice(prefix.length);
     if (filename.includes('/')) continue;
@@ -79,7 +65,7 @@ export function getGalleryItems(post: string, folder: string = 'gallery'): Galle
     });
   }
 
-  for (const key of Object.keys(postVideoModules)) {
+  for (const key of Object.keys(postVideos)) {
     if (!key.startsWith(prefix)) continue;
     const filename = key.slice(prefix.length);
     if (filename.includes('/')) continue;

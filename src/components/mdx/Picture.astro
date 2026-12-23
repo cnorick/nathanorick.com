@@ -1,7 +1,7 @@
 ---
 import { Picture as AstroPicture } from 'astro:assets';
 import { resolveImage, resolveVideo } from '@/utils/media';
-import { withBase } from '@/utils/url';
+import playIconUrl from '@/assets/img/play-icon.svg?url';
 
 export interface Props {
   src: string;
@@ -54,16 +54,22 @@ const sizes =
 
 const linkHref = isVideo ? videoUrl : !noLink ? imageMeta.src : undefined;
 const shouldWrapInLink = isVideo ? preset === 'gallery' : !noLink;
+const isInlineVideo = isVideo && preset !== 'gallery';
 const targetFallbackWidth = preset === 'gallery' ? Math.min(maxWidth, 500) : Math.min(maxWidth, 1000);
+const videoLabel = alt ? `Play or pause video: ${alt}` : 'Play or pause video';
 ---
 
 <div
   class={`picture-container${isVideo ? ' gif-container' : ''}`}
   data-ignore-click={isVideo && preset === 'gallery' ? 'true' : undefined}
-  data-video-src={isVideo ? videoUrl : undefined}
+  data-video-src={isInlineVideo ? videoUrl : undefined}
+  role={isInlineVideo ? 'button' : undefined}
+  tabindex={isInlineVideo ? 0 : undefined}
+  aria-pressed={isInlineVideo ? 'false' : undefined}
+  aria-label={isInlineVideo ? videoLabel : undefined}
 >
   {shouldWrapInLink && linkHref ? (
-    <a href={linkHref}>
+    <a href={linkHref} aria-label={isVideo ? (alt ? `Open video: ${alt}` : 'Open video') : undefined}>
       <AstroPicture
         src={imageMeta}
         alt={alt}
@@ -76,25 +82,31 @@ const targetFallbackWidth = preset === 'gallery' ? Math.min(maxWidth, 500) : Mat
         loading={loading}
         class={imgClass}
       />
+      {isVideo && (
+        <span class="play-button" aria-hidden="true">
+          <img src={playIconUrl} alt="" />
+        </span>
+      )}
     </a>
   ) : (
-    <AstroPicture
-      src={imageMeta}
-      alt={alt}
-      formats={['webp']}
-      fallbackFormat={fallbackFormat}
-      width={targetFallbackWidth > 0 ? targetFallbackWidth : undefined}
-      widths={widths.length > 0 ? widths : undefined}
-      sizes={widths.length > 0 ? sizes : undefined}
-      quality={75}
-      loading={loading}
-      class={imgClass}
-    />
-  )}
-
-  {isVideo && (
-    <button class="play-button" type="button" aria-label={alt ? `Play video: ${alt}` : 'Play video'}>
-      <img src={withBase('/assets/img/play-icon.svg')} alt="" aria-hidden="true" />
-    </button>
+    <>
+      <AstroPicture
+        src={imageMeta}
+        alt={alt}
+        formats={['webp']}
+        fallbackFormat={fallbackFormat}
+        width={targetFallbackWidth > 0 ? targetFallbackWidth : undefined}
+        widths={widths.length > 0 ? widths : undefined}
+        sizes={widths.length > 0 ? sizes : undefined}
+        quality={75}
+        loading={loading}
+        class={imgClass}
+      />
+      {isInlineVideo && (
+        <span class="play-button" aria-hidden="true">
+          <img src={playIconUrl} alt="" />
+        </span>
+      )}
+    </>
   )}
 </div>

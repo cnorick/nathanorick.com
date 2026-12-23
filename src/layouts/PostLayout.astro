@@ -1,5 +1,5 @@
 ---
-import type { MarkdownHeading } from 'astro';
+import type { ImageMetadata, MarkdownHeading } from 'astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import TableOfContents from '@/components/TableOfContents.astro';
 import Reactions from '@/components/Reactions.astro';
@@ -12,7 +12,7 @@ import { withBase } from '@/utils/url';
 export interface Props {
   title: string;
   description?: string | null;
-  image?: string;
+  image?: ImageMetadata | string;
   date?: Date;
   modified?: Date | null;
   tags?: string[];
@@ -101,7 +101,7 @@ const {
                 </time>
               )}
               <span hidden itemprop="publisher" itemtype="Person">{siteConfig.author.name}</span>
-              {image && <span hidden itemprop="image">{image}</span>}
+              {image && <span hidden itemprop="image">{typeof image === 'string' ? image : image.src}</span>}
             </div>
           )}
         </header>

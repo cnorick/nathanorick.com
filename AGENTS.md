@@ -43,12 +43,12 @@ Personal technical blog and portfolio for Nathan Orick ([nathanorick.com](https:
   - Note: For `.mp4` clips, co-locate a matching `<stem>.poster.jpg` frame-0 poster image in the same folder. Never name a video poster `<stem>.jpg` inside `gallery/` if a photo with that basename already exists.
   - Responsive YouTube embed: `<Video src="https://www.youtube.com/embed/..." />` (`@/components/mdx/Video.astro`)
   - Internal post link with hover preview card: `<PostLink postId="/slug" anchor="optional-heading" />` (`@/components/mdx/PostLink.astro`)
-  - Masonry gallery: `<Gallery post="post-slug" />` (`@/components/mdx/Gallery.astro`, reads `gallery/` subfolder)
+  - Masonry gallery: place `## Gallery` directly in MDX above `<Gallery post="post-slug" />` (`@/components/mdx/Gallery.astro`, reads `gallery/` subfolder) so the heading is indexed in the TOC and gets an anchor permalink
   - Base-aware internal link: `<BaseLink href="/slug/">Text</BaseLink>` (`@/components/mdx/BaseLink.astro`)
 - **Projects (`src/content/projects/`)**: Collection pages output to `/projects/:slug/` (e.g. `src/content/projects/<slug>/index.mdx`).
 - **Interactive Posts**: Custom dashboards/apps live in `src/components/interactive/` and are mounted inside a thin `src/content/posts/<slug>/index.mdx` entry with `custom_layout: default`, `full_width: true`, and `force_theme: dark`.
-- **Static Pages & Endpoints (`src/pages/`)**: `index.astro`, `about.mdx`, `contact.astro`, `presentations.mdx`, `projects/`, `archive.astro`, `tags.astro`, `terms.astro`, `404.astro`, `feed.xml.ts`, `search.json.ts`.
-- **Public Files (`public/`)**: `ads.txt`, `content.sitemap.xml`, `assets/favicons/`, `assets/img/`, and `halloween-2026-recap/` static data/scripts.
+- **Static Pages & Endpoints (`src/pages/`)**: `index.astro`, `about.mdx`, `contact.astro`, `presentations.mdx`, `projects/`, `archive.astro`, `tags.astro`, `terms.astro`, `404.astro`, `feed.xml.ts`, `search.json.ts`, `sitemap.xml.ts`.
+- **Shared Images & Public Files**: Shared images live in `src/assets/img/` (optimized via `astro:assets`); `public/` holds `ads.txt`, `content.sitemap.xml`, `assets/favicons/`, and `halloween-2026-recap/` static data/scripts.
 
 ## Analytics (GA4)
 - Production builds inject GA4 `gtag.js` only when `PUBLIC_GA_MEASUREMENT_ID` matches `G-...` (set via GitHub Actions repository variable `vars.PUBLIC_GA_MEASUREMENT_ID` or local env).

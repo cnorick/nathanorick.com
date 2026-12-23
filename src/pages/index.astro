@@ -28,7 +28,10 @@ const combined = [
       url: `/projects/${entrySlug(p)}/`,
     })),
 ]
-  .sort((a, b) => b.date.getTime() - a.date.getTime())
+  .sort((a, b) => {
+    const diff = b.date.getTime() - a.date.getTime();
+    return diff !== 0 ? diff : a.url.localeCompare(b.url);
+  })
   .slice(0, siteConfig.numberOfHomePosts);
 ---
 

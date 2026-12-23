@@ -22,14 +22,3 @@ export function absoluteUrl(path: string, site: URL | string): string {
   if (/^https?:\/\//.test(withBasePath)) return withBasePath;
   return `${baseOrigin}${withBasePath.startsWith('/') ? '' : '/'}${withBasePath}`;
 }
-
-export function stripBase(pathname: string, base: string = import.meta.env.BASE_URL): string {
-  const normalizedBase = normalizeBase(base);
-  if (normalizedBase === '/') return pathname || '/';
-  const baseNoTrailing = normalizedBase.slice(0, -1);
-  if (pathname === baseNoTrailing || pathname === normalizedBase) return '/';
-  if (pathname.startsWith(normalizedBase)) {
-    return `/${pathname.slice(normalizedBase.length)}`;
-  }
-  return pathname || '/';
-}

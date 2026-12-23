@@ -16,7 +16,7 @@ Here's a quick example of how I use these git checkpoints:
 ```bash
 $ git status
 ```
-```git
+```bash
 Your branch is up to date with 'origin/main'.
 
 Changes not staged for commit:
@@ -31,21 +31,21 @@ no changes added to commit (use "git add" and/or "git commit -a")
 ```bash
 $ git checkpoint
 ```
-```git
+```bash
 [main b2f15ab] SAVEPOINT - CHECKPOINT
  3 files changed, 43 insertions(+), 2 deletions(-)
 ```
 ```bash
 $ git listCheckpoints
 ```
-```git
+```bash
 checkpoint/2021_09_17_13_25_55
 ```
 ```bash
 # After making new changes that you decide you no longer want
 $ git status
 ```
-```git
+```bash
 Your branch is up to date with 'origin/main'.
 
 Changes not staged for commit:
@@ -62,13 +62,13 @@ no changes added to commit (use "git add" and/or "git commit -a")
 ```bash
 $ git loadCheckpoint 2021_09_17_13_25_55
 ```
-```git
+```bash
 HEAD is now at b2f15ab SAVEPOINT - CHECKPOINT
 ```
 ```bash
 $ git status
 ```
-```git
+```bash
 Your branch is up to date with 'origin/main'.
 
 Changes not staged for commit:
@@ -81,7 +81,7 @@ Changes not staged for commit:
 ```bash
 $ git deleteCheckpoint 2021_09_17_13_25_55
 ```
-```git
+```bash
 Deleted tag 'checkpoint/2021_09_17_13_25_55' (was b2f15ab)
 ```
 

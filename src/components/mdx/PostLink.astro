@@ -1,7 +1,6 @@
 ---
-import { getCollection } from 'astro:content';
 import { getImage } from 'astro:assets';
-import { entrySlug } from '@/utils/content';
+import { entrySlug, getVisiblePosts } from '@/utils/content';
 import { resolveImage } from '@/utils/media';
 import { withBase } from '@/utils/url';
 
@@ -13,8 +12,8 @@ export interface Props {
 const { postId, anchor } = Astro.props;
 const targetSlug = postId.replace(/^\/+|\/+$/g, '');
 
-const allPosts = await getCollection('posts');
-const post = allPosts.find((p) => entrySlug(p) === targetSlug);
+const visiblePosts = await getVisiblePosts();
+const post = visiblePosts.find((p) => entrySlug(p) === targetSlug);
 
 if (!post) {
   throw new Error(`PostLink target not found: "${postId}" (slug: "${targetSlug}")`);

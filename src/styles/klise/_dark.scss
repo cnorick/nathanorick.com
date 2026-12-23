@@ -54,8 +54,7 @@ body[data-theme="dark"] {
   }
 
   // Syntax
-  :not(pre) > code,
-  code.highlighter-rouge {
+  :not(pre) > code {
     background-color: $dark-light;
   }
 

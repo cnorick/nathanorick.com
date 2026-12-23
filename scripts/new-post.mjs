@@ -29,7 +29,11 @@ if (targetDayIdx >= 0) {
 }
 const publishDate = new Date(now);
 publishDate.setDate(now.getDate() + delta);
-const dateStr = publishDate.toISOString().slice(0, 10);
+const dateStr = [
+  publishDate.getFullYear(),
+  String(publishDate.getMonth() + 1).padStart(2, '0'),
+  String(publishDate.getDate()).padStart(2, '0'),
+].join('-');
 
 const slug = title
   .toLowerCase()

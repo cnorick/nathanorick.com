@@ -9,11 +9,9 @@ export interface MenuItem {
 
 export const siteConfig = {
   title: 'Nathan Orick',
-  description: 'A blog _mostly_ about web development and programming.',
   plainDescription: 'A blog mostly about web development and programming.',
   lang: 'en-US',
   timezone: 'America/New_York',
-  firstPublishDate: '2021-09-02',
   image: '/assets/img/ogp.png',
   commentsRepo: 'cnorick/nathanorick.com',
   defaultMode: 'dark' as 'dark' | 'light',
@@ -22,7 +20,7 @@ export const siteConfig = {
   googleAnalyticsId:
     import.meta.env.PUBLIC_GA_MEASUREMENT_ID ||
     process.env.PUBLIC_GA_MEASUREMENT_ID ||
-    'G-2CZZEHN5W3',
+    '',
   author: {
     name: 'Nathan Orick',
     bioHtml: `I'm a software engineer, I'm passionate about building things for the web, and of course, I love coffee <a href="${withBase('/coffee/')}">☕</a>.`,

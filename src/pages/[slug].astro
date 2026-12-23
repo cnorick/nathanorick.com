@@ -36,7 +36,7 @@ const { post, previous, next } = Astro.props;
 const { Content, headings } = await render(post);
 const readingTimeMinutes = getReadingTimeMinutes(post.body);
 const unpublished = isEntryUnpublished(post);
-const ogImage = post.data.image?.src;
+const ogImage = post.data.image;
 ---
 
 {post.data.custom_layout === 'default' ? (

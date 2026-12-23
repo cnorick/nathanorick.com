@@ -10,12 +10,12 @@ export interface Props {
   title?: string;
 }
 
-const { post, folder = 'gallery', title = 'Gallery' } = Astro.props;
+const { post, folder = 'gallery', title } = Astro.props;
 const items = getGalleryItems(post, folder);
-const headingId = slugifyTag(title);
+const headingId = title ? slugifyTag(title) : undefined;
 ---
 
-<h2 id={headingId}>{title}</h2>
+{title && <h2 id={headingId}>{title}</h2>}
 <div class="gallery">
   {items.map((item) => (
     <Picture post={post} src={item.src} alt="" preset="gallery" />

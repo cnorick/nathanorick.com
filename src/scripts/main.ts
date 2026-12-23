@@ -1,8 +1,8 @@
 (() => {
-  // Theme switch
+  // Theme switch (BaseLayout inline script has already initialized data-theme synchronously)
   const body = document.body;
   const lamp = document.getElementById('mode');
-  let theme: string = body.getAttribute('data-theme') || 'dark';
+  let theme: string = body.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
 
   const setThemeForUtterances = (currentTheme: string) => {
     const iframe = document.querySelector<HTMLIFrameElement>('.utterances-frame');
@@ -31,19 +31,6 @@
     setTheme(newTheme);
   };
 
-  const getInitialTheme = (): string => {
-    const localStorageTheme = localStorage.getItem('theme');
-    let systemTheme: string | undefined;
-    if (window.matchMedia) {
-      if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        systemTheme = 'dark';
-      } else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
-        systemTheme = 'light';
-      }
-    }
-    return localStorageTheme || systemTheme || body.getAttribute('data-default-theme') || 'light';
-  };
-
   const forcedTheme = body.getAttribute('data-force-theme');
   if (forcedTheme) {
     setTheme(forcedTheme);
@@ -61,7 +48,7 @@
       }
     });
 
-    setTheme(getInitialTheme());
+    setTimeout(() => setThemeForUtterances(theme), 1000);
   }
 
   setTimeout(() => body.classList.remove('notransition'), 75);
@@ -80,8 +67,8 @@
     });
   }
 
-  // Copy Code Button (supports both Shiki pre.astro-code and legacy pre.highlight)
-  const codeBlocks = document.querySelectorAll<HTMLElement>('pre.astro-code, pre.highlight');
+  // Copy Code Button for Shiki code blocks
+  const codeBlocks = document.querySelectorAll<HTMLElement>('pre.astro-code');
   codeBlocks.forEach((codeBlock) => {
     const copyButton = document.createElement('button');
     copyButton.className = 'copy-button';
@@ -103,7 +90,7 @@
     });
   });
 
-  // Click-to-play inline MP4 videos (replaces legacy GIF swap)
+  // Click/keyboard toggle for inline MP4 videos
   const videoContainers = document.querySelectorAll<HTMLElement>('.gif-container[data-video-src]');
   videoContainers.forEach((container) => {
     if (container.dataset.ignoreClick === 'true') return;
@@ -115,20 +102,22 @@
     const picEl = container.querySelector<HTMLElement>('picture');
     let videoEl: HTMLVideoElement | null = null;
 
-    container.addEventListener('click', () => {
+    const toggleVideo = () => {
       const wasPlaying = container.dataset.playing === 'true';
 
       if (!wasPlaying) {
         if (!videoEl) {
-          const posterImg = container.querySelector<HTMLImageElement>('img');
+          const posterImg = container.querySelector<HTMLImageElement>('picture img');
           videoEl = document.createElement('video');
           videoEl.src = videoSrc;
           if (posterImg?.currentSrc || posterImg?.src) {
             videoEl.poster = posterImg.currentSrc || posterImg.src;
           }
-          if (posterImg?.width && posterImg?.height) {
-            videoEl.width = posterImg.width;
-            videoEl.height = posterImg.height;
+          const natW = posterImg?.naturalWidth || posterImg?.getAttribute('width');
+          const natH = posterImg?.naturalHeight || posterImg?.getAttribute('height');
+          if (natW && natH) {
+            videoEl.setAttribute('width', String(natW));
+            videoEl.setAttribute('height', String(natH));
           }
           videoEl.autoplay = true;
           videoEl.loop = true;
@@ -146,6 +135,7 @@
         if (picEl) picEl.style.display = 'none';
         if (playButton) playButton.style.display = 'none';
         container.dataset.playing = 'true';
+        container.setAttribute('aria-pressed', 'true');
         videoEl.play().catch(() => {
           // Ignore autoplay rejections if browser blocks programmatic play
         });
@@ -157,6 +147,15 @@
         if (picEl) picEl.style.display = '';
         if (playButton) playButton.style.display = '';
         container.dataset.playing = 'false';
+        container.setAttribute('aria-pressed', 'false');
+      }
+    };
+
+    container.addEventListener('click', toggleVideo);
+    container.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleVideo();
       }
     });
   });

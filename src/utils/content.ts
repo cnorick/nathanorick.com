@@ -8,8 +8,25 @@ export function isDraftsIncluded(): boolean {
   return process.env.INCLUDE_DRAFTS === 'true' || import.meta.env.INCLUDE_DRAFTS === 'true';
 }
 
+function getTodayInSiteTimezone(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: siteConfig.timezone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
+function formatUtcDateKey(date: Date): string {
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(date.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export function isEntryUnpublished(entry: { data: { published: boolean; date: Date } }): boolean {
-  return entry.data.published === false || entry.data.date.getTime() > Date.now();
+  if (entry.data.published === false) return true;
+  return formatUtcDateKey(entry.data.date) > getTodayInSiteTimezone();
 }
 
 export function entrySlug(entry: { id: string }): string {
@@ -21,7 +38,10 @@ export async function getVisiblePosts(): Promise<PostEntry[]> {
   const includeDrafts = isDraftsIncluded();
   return all
     .filter((entry) => includeDrafts || !isEntryUnpublished(entry))
-    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+    .sort((a, b) => {
+      const diff = b.data.date.getTime() - a.data.date.getTime();
+      return diff !== 0 ? diff : entrySlug(a).localeCompare(entrySlug(b));
+    });
 }
 
 export async function getVisibleProjects(): Promise<ProjectEntry[]> {
@@ -29,16 +49,17 @@ export async function getVisibleProjects(): Promise<ProjectEntry[]> {
   const includeDrafts = isDraftsIncluded();
   return all
     .filter((entry) => includeDrafts || !isEntryUnpublished(entry))
-    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+    .sort((a, b) => {
+      const diff = b.data.date.getTime() - a.data.date.getTime();
+      return diff !== 0 ? diff : entrySlug(a).localeCompare(entrySlug(b));
+    });
 }
 
 export function getReadingTimeMinutes(body?: string): number {
   if (!body) return 0;
-  // Strip MDX imports/JSX tags crudely to approximate Jekyll's number_of_words
   const stripped = body
     .replace(/^import\s.+$/gm, '')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/```[\s\S]*?```/g, (m) => m);
+    .replace(/<[^>]+>/g, ' ');
   const words = stripped.trim().split(/\s+/).filter(Boolean).length;
   return Math.floor(words / siteConfig.wpm);
 }

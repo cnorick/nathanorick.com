@@ -1,33 +1,30 @@
-pre.highlight > button,
 pre.astro-code > button {
   opacity: 0;
 }
 
-pre.highlight:hover > button,
 pre.astro-code:hover > button {
   opacity: 1;
 }
 
-pre.highlight > button:active,
-pre.highlight > button:focus,
 pre.astro-code > button:active,
 pre.astro-code > button:focus {
   opacity: 1;
 }
 
-.code-block, pre.highlight.code-block, pre.astro-code.code-block {
-    position: relative;
+.code-block,
+pre.astro-code.code-block {
+  position: relative;
 }
 
 .copy-button {
-    position: absolute;
-    top: 0.2rem;
-    right: 0.2rem;
-    border-color: $dark-text-base-color;
-    color: $dark-text-base-color;
-    background-color: $dark-black;
+  position: absolute;
+  top: 0.2rem;
+  right: 0.2rem;
+  border-color: $dark-text-base-color;
+  color: $dark-text-base-color;
+  background-color: $dark-black;
 
-    &:hover {
-      background-color: $dark-smoke;
-    }
+  &:hover {
+    background-color: $dark-smoke;
+  }
 }
