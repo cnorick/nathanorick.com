@@ -20,7 +20,9 @@ if (!post) {
 }
 
 const postUrl = withBase(`/${targetSlug}/${anchor ? `#${anchor}` : ''}`);
-const thumbSource = post.data.image ?? resolveImage('/assets/img/ogp.png');
+const thumbSource = post.data.image
+  ? resolveImage(post.data.image, targetSlug)
+  : resolveImage('/assets/img/ogp.png');
 const thumb = await getImage({
   src: thumbSource,
   width: 100,

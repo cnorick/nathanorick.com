@@ -8,6 +8,7 @@ import {
   isEntryUnpublished,
   type ProjectEntry,
 } from '@/utils/content';
+import { resolveImage } from '@/utils/media';
 
 export async function getStaticPaths() {
   const projects = await getVisibleProjects();
@@ -33,7 +34,7 @@ interface Props {
 
 const { project, previous, next } = Astro.props;
 const { Content, headings } = await render(project);
-const image = project.data.image ? `/${project.data.image.replace(/^\/+/, '')}` : undefined;
+const image = project.data.image ? resolveImage(project.data.image) : undefined;
 ---
 
 <PostLayout

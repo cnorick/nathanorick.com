@@ -58,6 +58,36 @@ function siteMediaPlugin() {
     resolveId(id) {
       if (id === virtualId) return resolvedId;
     },
+    configureServer(server) {
+      const root = process.cwd();
+      const postsRoot = path.join(root, 'src/content/posts');
+      const globalRoot = path.join(root, 'src/assets/img');
+
+      const isWatchedMedia = (filePath) =>
+        (filePath.startsWith(postsRoot) || filePath.startsWith(globalRoot)) &&
+        (IMAGE_EXT_RE.test(filePath) || VIDEO_EXT_RE.test(filePath));
+
+      const isPostEntry = (filePath) =>
+        filePath.startsWith(postsRoot) && /\/index\.mdx?$/i.test(filePath);
+
+      const invalidate = () => {
+        const mod = server.moduleGraph.getModuleById(resolvedId);
+        if (mod) {
+          server.moduleGraph.invalidateModule(mod);
+          server.ws.send({ type: 'full-reload' });
+        }
+      };
+
+      server.watcher.on('add', (filePath) => {
+        if (isWatchedMedia(filePath) || isPostEntry(filePath)) invalidate();
+      });
+      server.watcher.on('unlink', (filePath) => {
+        if (isWatchedMedia(filePath) || isPostEntry(filePath)) invalidate();
+      });
+      server.watcher.on('change', (filePath) => {
+        if (isPostEntry(filePath)) invalidate();
+      });
+    },
     load(id) {
       if (id !== resolvedId) return;
       const root = process.cwd();

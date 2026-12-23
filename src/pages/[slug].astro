@@ -9,6 +9,7 @@ import {
   isEntryUnpublished,
   type PostEntry,
 } from '@/utils/content';
+import { resolveImage } from '@/utils/media';
 
 export async function getStaticPaths() {
   const posts = await getVisiblePosts(); // newest first
@@ -36,7 +37,7 @@ const { post, previous, next } = Astro.props;
 const { Content, headings } = await render(post);
 const readingTimeMinutes = getReadingTimeMinutes(post.body);
 const unpublished = isEntryUnpublished(post);
-const ogImage = post.data.image;
+const ogImage = post.data.image ? resolveImage(post.data.image, entrySlug(post)) : undefined;
 ---
 
 {post.data.custom_layout === 'default' ? (
