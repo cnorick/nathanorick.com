@@ -54,6 +54,7 @@ const sizes =
 
 const linkHref = isVideo ? videoUrl : !noLink ? imageMeta.src : undefined;
 const shouldWrapInLink = isVideo ? preset === 'gallery' : !noLink;
+const targetFallbackWidth = preset === 'gallery' ? Math.min(maxWidth, 500) : Math.min(maxWidth, 1000);
 ---
 
 <div
@@ -68,6 +69,7 @@ const shouldWrapInLink = isVideo ? preset === 'gallery' : !noLink;
         alt={alt}
         formats={['webp']}
         fallbackFormat={fallbackFormat}
+        width={targetFallbackWidth > 0 ? targetFallbackWidth : undefined}
         widths={widths.length > 0 ? widths : undefined}
         sizes={widths.length > 0 ? sizes : undefined}
         quality={75}
@@ -81,6 +83,7 @@ const shouldWrapInLink = isVideo ? preset === 'gallery' : !noLink;
       alt={alt}
       formats={['webp']}
       fallbackFormat={fallbackFormat}
+      width={targetFallbackWidth > 0 ? targetFallbackWidth : undefined}
       widths={widths.length > 0 ? widths : undefined}
       sizes={widths.length > 0 ? sizes : undefined}
       quality={75}

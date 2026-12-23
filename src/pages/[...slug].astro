@@ -1,0 +1,75 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostLayout from '@/layouts/PostLayout.astro';
+import {
+  entrySlug,
+  getReadingTimeMinutes,
+  getVisiblePosts,
+  isEntryUnpublished,
+  type PostEntry,
+} from '@/utils/content';
+
+export async function getStaticPaths() {
+  const posts = await getVisiblePosts(); // newest first
+  return posts.map((post, idx) => {
+    const newer = idx > 0 ? posts[idx - 1] : undefined;
+    const older = idx < posts.length - 1 ? posts[idx + 1] : undefined;
+    return {
+      params: { slug: entrySlug(post) },
+      props: {
+        post,
+        previous: older ? { title: older.data.title, url: `/${entrySlug(older)}/` } : undefined,
+        next: newer ? { title: newer.data.title, url: `/${entrySlug(newer)}/` } : undefined,
+      },
+    };
+  });
+}
+
+interface Props {
+  post: PostEntry;
+  previous?: { title: string; url: string };
+  next?: { title: string; url: string };
+}
+
+const { post, previous, next } = Astro.props;
+const { Content, headings } = await render(post);
+const readingTimeMinutes = getReadingTimeMinutes(post.body);
+const unpublished = isEntryUnpublished(post);
+const ogImage = post.data.image?.src;
+---
+
+{post.data.custom_layout === 'default' ? (
+  <BaseLayout
+    title={post.data.title}
+    description={post.data.description ?? undefined}
+    image={ogImage}
+    fullWidth={post.data.full_width}
+    forceTheme={post.data.force_theme}
+    isArticle={true}
+  >
+    <Content />
+  </BaseLayout>
+) : (
+  <PostLayout
+    title={post.data.title}
+    description={post.data.description}
+    image={ogImage}
+    date={post.data.date}
+    modified={post.data.modified}
+    tags={post.data.tags}
+    headings={headings}
+    readingTimeMinutes={readingTimeMinutes}
+    includeToc={post.data.include_toc}
+    reactions={post.data.reactions}
+    comments={post.data.comments}
+    unpublished={unpublished}
+    fullWidth={post.data.full_width}
+    forceTheme={post.data.force_theme}
+    previous={previous}
+    next={next}
+    tweet={post.data.tweet}
+  >
+    <Content />
+  </PostLayout>
+)}

@@ -1,6 +1,6 @@
 ---
 import { siteConfig } from '@/config';
-import { absoluteUrl, withBase } from '@/utils/url';
+import { absoluteUrl, normalizeBase, withBase } from '@/utils/url';
 import '@/styles/main.scss';
 
 export interface Props {
@@ -20,10 +20,13 @@ const metaDescription = rawDesc.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').tri
 
 const normalizedPathname = Astro.url.pathname;
 const canonicalUrl = new URL(normalizedPathname, site).toString();
+const base = normalizeBase();
 const ogImageUrl = image
   ? /^https?:\/\//.test(image)
     ? image
-    : new URL(image.startsWith('/') ? image : withBase(image), site).toString()
+    : base !== '/' && image.startsWith(base)
+      ? new URL(image, site).toString()
+      : new URL(withBase(image), site).toString()
   : absoluteUrl(siteConfig.image, site);
 
 const gaId = siteConfig.googleAnalyticsId;

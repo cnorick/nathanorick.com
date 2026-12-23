@@ -1,0 +1,49 @@
+---
+import HomeLayout from '@/layouts/HomeLayout.astro';
+import { siteConfig } from '@/config';
+import {
+  entrySlug,
+  formatDisplayDate,
+  getVisiblePosts,
+  getVisibleProjects,
+} from '@/utils/content';
+import { withBase } from '@/utils/url';
+
+const posts = await getVisiblePosts();
+const projects = await getVisibleProjects();
+
+const combined = [
+  ...posts
+    .filter((p) => p.data.exclude_from_homepage !== true)
+    .map((p) => ({
+      title: p.data.title,
+      date: p.data.date,
+      url: `/${entrySlug(p)}/`,
+    })),
+  ...projects
+    .filter((p) => p.data.exclude_from_homepage !== true)
+    .map((p) => ({
+      title: p.data.title,
+      date: p.data.date,
+      url: `/projects/${entrySlug(p)}/`,
+    })),
+]
+  .sort((a, b) => b.date.getTime() - a.date.getTime())
+  .slice(0, siteConfig.numberOfHomePosts);
+---
+
+<HomeLayout>
+  {combined.length > 0 && (
+    <Fragment slot="recent">
+      <h3 class="posts-item-note" aria-label="Recent Posts">Recent Posts</h3>
+      {combined.map((item) => (
+        <article class="post-item">
+          <span class="post-item-date">{formatDisplayDate(item.date)}</span>
+          <h4 class="post-item-title">
+            <a href={withBase(item.url)}>{item.title}</a>
+          </h4>
+        </article>
+      ))}
+    </Fragment>
+  )}
+</HomeLayout>

@@ -7,5 +7,5 @@
     }
   },
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "node_modules", "_site"]
+  "exclude": ["dist", "node_modules", "_site", "public"]
 }

@@ -1,0 +1,81 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import {
+  entrySlug,
+  formatDisplayDate,
+  getVisiblePosts,
+  getVisibleProjects,
+  slugifyTag,
+} from '@/utils/content';
+import { withBase } from '@/utils/url';
+
+const posts = await getVisiblePosts();
+const projects = await getVisibleProjects();
+
+interface TaggedDoc {
+  title: string;
+  date: Date;
+  url: string;
+  tags: string[];
+}
+
+const allDocs: TaggedDoc[] = [
+  ...posts.map((p) => ({
+    title: p.data.title,
+    date: p.data.date,
+    url: `/${entrySlug(p)}/`,
+    tags: p.data.tags,
+  })),
+  ...projects.map((p) => ({
+    title: p.data.title,
+    date: p.data.date,
+    url: `/projects/${entrySlug(p)}/`,
+    tags: p.data.tags,
+  })),
+].sort((a, b) => b.date.getTime() - a.date.getTime());
+
+const tagMap = new Map<string, { label: string; slug: string; docs: TaggedDoc[] }>();
+
+for (const doc of allDocs) {
+  for (const rawTag of doc.tags) {
+    const tag = rawTag.trim();
+    if (!tag) continue;
+    const slug = slugifyTag(tag);
+    let entry = tagMap.get(slug);
+    if (!entry) {
+      entry = { label: tag, slug, docs: [] };
+      tagMap.set(slug, entry);
+    }
+    if (!entry.docs.includes(doc)) {
+      entry.docs.push(doc);
+    }
+  }
+}
+
+const sortedTags = Array.from(tagMap.values()).sort((a, b) =>
+  a.label.localeCompare(b.label, undefined, { sensitivity: 'base' })
+);
+---
+
+<PageLayout title="Tags" description="Sorted article by tags.">
+  <div class="archive-tags">
+    <a class="tag-item" href="#">all</a>
+    {sortedTags.map((t) => (
+      <a class="tag-item" href={`#${t.slug}`}>{t.label}</a>
+    ))}
+  </div>
+
+  {sortedTags.map((t) => (
+    <>
+      <h2 id={t.slug}>{t.label.toUpperCase()}</h2>
+      {t.docs.map((doc) => (
+        <article class="post-item">
+          <span class="post-item-date">{formatDisplayDate(doc.date)}</span>
+          <h3 class="post-item-title">
+            <a href={withBase(doc.url)}>{doc.title}</a>
+          </h3>
+        </article>
+      ))}
+    </>
+  ))}
+</PageLayout>

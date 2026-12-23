@@ -1,0 +1,31 @@
+---
+import { render } from 'astro:content';
+import PageLayout from '@/layouts/PageLayout.astro';
+import { entrySlug, getVisibleProjects } from '@/utils/content';
+import { withBase } from '@/utils/url';
+
+const projects = await getVisibleProjects();
+const rendered = await Promise.all(
+  projects.map(async (project) => ({
+    project,
+    slug: entrySlug(project),
+    Content: (await render(project)).Content,
+  }))
+);
+---
+
+<PageLayout title="projects" description="All projects" fullWidth={true}>
+  <div class="project-container">
+    {rendered.map(({ project, slug, Content }) => (
+      <article class="project-item">
+        <h3 class="project-title">
+          <a href={withBase(`/projects/${slug}/`)}>{project.data.title}</a>
+          {project.data.subtitle && (
+            <small class="project-subtitle">{project.data.subtitle}</small>
+          )}
+        </h3>
+        <Content />
+      </article>
+    ))}
+  </div>
+</PageLayout>
