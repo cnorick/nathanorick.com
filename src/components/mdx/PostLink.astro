@@ -30,10 +30,4 @@ const thumb = await getImage({
 });
 ---
 
-<span>
-  <a class="link-summary-tooltip" href={postUrl}>{post.data.title}</a>
-  <span class="link-summary-tooltip-content">
-    <img class="link-summary-image" src={thumb.src} width="50" height="50" alt="" loading="lazy" />
-    <span class="link-summary-description">{post.data.description || ''}</span>
-  </span>
-</span>
+<span><a class="link-summary-tooltip" href={postUrl}>{post.data.title}</a><span class="link-summary-tooltip-content"><img class="link-summary-image" src={thumb.src} width="50" height="50" alt="" loading="lazy" /><span class="link-summary-description">{post.data.description || ''}</span></span></span>
