@@ -19,7 +19,10 @@ export const siteConfig = {
   defaultMode: 'dark' as 'dark' | 'light',
   wpm: 200,
   numberOfHomePosts: 5,
-  googleAnalyticsId: import.meta.env.PUBLIC_GA_MEASUREMENT_ID || process.env.PUBLIC_GA_MEASUREMENT_ID || '',
+  googleAnalyticsId:
+    import.meta.env.PUBLIC_GA_MEASUREMENT_ID ||
+    process.env.PUBLIC_GA_MEASUREMENT_ID ||
+    'G-2CZZEHN5W3',
   author: {
     name: 'Nathan Orick',
     bioHtml: `I'm a software engineer, I'm passionate about building things for the web, and of course, I love coffee <a href="${withBase('/coffee/')}">☕</a>.`,

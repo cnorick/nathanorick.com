@@ -34,8 +34,12 @@
   const getInitialTheme = (): string => {
     const localStorageTheme = localStorage.getItem('theme');
     let systemTheme: string | undefined;
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      systemTheme = 'dark';
+    if (window.matchMedia) {
+      if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        systemTheme = 'dark';
+      } else if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+        systemTheme = 'light';
+      }
     }
     return localStorageTheme || systemTheme || body.getAttribute('data-default-theme') || 'light';
   };

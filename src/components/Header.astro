@@ -1,5 +1,6 @@
 ---
 import { siteConfig } from '@/config';
+import { isDraftsIncluded } from '@/utils/content';
 import { absoluteUrl, normalizeBase, withBase } from '@/utils/url';
 import '@/styles/main.scss';
 
@@ -30,7 +31,7 @@ const ogImageUrl = image
   : absoluteUrl(siteConfig.image, site);
 
 const gaId = siteConfig.googleAnalyticsId;
-const showGA = import.meta.env.PROD && /^G-[A-Z0-9]+$/i.test(gaId);
+const showGA = import.meta.env.PROD && !isDraftsIncluded() && /^G-[A-Z0-9]+$/i.test(gaId);
 ---
 
 <head prefix="og: http://ogp.me/ns#">
