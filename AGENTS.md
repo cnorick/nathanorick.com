@@ -1,46 +1,65 @@
 # AGENTS.md
 
 ## Repository Overview
-Personal technical blog and portfolio for Nathan Orick ([nathanorick.com](https://nathanorick.com)). Built with Jekyll 4 using a customized Klisé theme, focusing on web development, IoT/Home Assistant, and interactive hardware projects.
+Personal technical blog and portfolio for Nathan Orick ([nathanorick.com](https://nathanorick.com)). Built with Astro 5 using a customized Klisé-inspired theme, focusing on web development, IoT/Home Assistant, and interactive hardware projects.
 
 ## Tech Stack & Dependencies
-- **Engine**: Jekyll ~4.1, Ruby 3.1.x, Bundler
-- **System Dependencies**: `vips` / `libvips` (required by `jekyll_picture_tag` for image processing)
-- **Styling & Highlighting**: Sass (compressed), Rouge syntax highlighter
+- **Engine**: Astro 5, TypeScript, Node 22, pnpm
+- **Media Optimization**: `sharp` (via `astro:assets`) for WebP responsive images; H.264 `.mp4` + `.poster.jpg` for animated clips (replacing legacy GIFs)
+- **Styling & Highlighting**: Sass (`src/styles/`), Shiki syntax highlighter (`github-dark`)
+- **Integrations**: `@astrojs/mdx`, `@astrojs/rss`, `@astrojs/sitemap`, `rehype-slug`, `rehype-autolink-headings`
 
 ## Common Commands
-- **Local Dev Server**: `./scripts/serve.sh` (runs with `--livereload --unpublished --future --drafts`)
-- **Production Serve**: `./scripts/serve.prod.sh` (runs with `JEKYLL_ENV=production --livereload`)
-- **Build**: `bundle exec jekyll build`
-- **Create Post**: `bundle exec thor jekyll:new "Post Title"` (scaffolds directory + front matter)
-- **Install Gems**: `bundle install`
+- **Local Dev Server (with drafts/future posts)**: `pnpm dev`
+- **Local Production Dev Server**: `pnpm dev:prod`
+- **Production Build**: `pnpm build` (outputs to `dist/`)
+- **Drafts Staging Build**: `pnpm build:drafts` (sets `SITE_URL=https://content.nathanorick.com`, `SITE_BASE=/drafts`, `INCLUDE_DRAFTS=true`)
+- **Type Check**: `pnpm check`
+- **Preview Built Site**: `pnpm preview`
+- **Create Post**: `pnpm new-post "Post Title"` (scaffolds `src/content/posts/<slug>/index.mdx`)
+- **Install Dependencies**: `pnpm install`
 
 ## Content Architecture & Conventions
-- **Posts (`_posts/`)**: Handled via `jekyll-postfiles`. Each post lives in its own directory: `_posts/<title-slug>/YYYY-MM-DD-<slug>.md`. Co-locate post-specific images, GIFs, and media within that same directory.
+- **Posts (`src/content/posts/`)**: Each post lives in its own directory named after its exact URL slug: `src/content/posts/<slug>/index.mdx` (outputs to `/:slug/`). Co-locate post-specific images, `.mp4` videos, `.poster.jpg` thumbnails, and `gallery/` subfolders inside that same directory.
+- **Standard Markdown Headings**: Top-level sections in posts use `## Heading` (not `# Heading`, since the post title renders as `<h1>`).
 - **Front Matter**:
   ```yaml
   ---
   title: "Title Here"
+  date: 2026-12-23
   tags: [tag1, tag2]
   description: "Short description"
-  image: "relative-image.jpg"
-  published: true # set false for draft; future date will schedule
+  image: "./relative-image.jpg" # optional; relative path resolved by Astro
+  published: true # set false for draft; future date schedules publishing
   ---
   ```
-- **Media & Includes**:
-  - Responsive image: `{% include picture.html relative_path="image.jpg" alt="..." %}`
-  - Responsive video: `{% include video.html src="https://www.youtube.com/embed/..." %}`
-  - Internal post link: `{% include post_link.html postId="/slug" %}`
-- **Projects (`_projects/`)**: Collection pages output to `/projects/:title/` (e.g. `_projects/<slug>/<slug>.md`).
-- **Static Pages**: Root `.md` / `.html` files (`about.md`, `contact.md`, `presentations.md`, `projects.html`) represent standalone site pages.
+- **MDX Components (`src/components/mdx/`)**:
+  - Responsive image or click-to-play MP4 video:
+    ```mdx
+    import Picture from '@/components/mdx/Picture.astro';
+    <Picture post="post-slug" src="image.jpg" alt="..." />
+    <Picture post="post-slug" src="demo.mp4" alt="..." />
+    ```
+  - Note: For `.mp4` clips, co-locate a matching `<stem>.poster.jpg` frame-0 poster image in the same folder. Never name a video poster `<stem>.jpg` inside `gallery/` if a photo with that basename already exists.
+  - Responsive YouTube embed: `<Video src="https://www.youtube.com/embed/..." />` (`@/components/mdx/Video.astro`)
+  - Internal post link with hover preview card: `<PostLink postId="/slug" anchor="optional-heading" />` (`@/components/mdx/PostLink.astro`)
+  - Masonry gallery: `<Gallery post="post-slug" />` (`@/components/mdx/Gallery.astro`, reads `gallery/` subfolder)
+  - Base-aware internal link: `<BaseLink href="/slug/">Text</BaseLink>` (`@/components/mdx/BaseLink.astro`)
+- **Projects (`src/content/projects/`)**: Collection pages output to `/projects/:slug/` (e.g. `src/content/projects/<slug>/index.mdx`).
+- **Interactive Posts**: Custom dashboards/apps live in `src/components/interactive/` and are mounted inside a thin `src/content/posts/<slug>/index.mdx` entry with `custom_layout: default`, `full_width: true`, and `force_theme: dark`.
+- **Static Pages & Endpoints (`src/pages/`)**: `index.astro`, `about.mdx`, `contact.astro`, `presentations.mdx`, `projects/`, `archive.astro`, `tags.astro`, `terms.astro`, `404.astro`, `feed.xml.ts`, `search.json.ts`.
+- **Public Files (`public/`)**: `ads.txt`, `content.sitemap.xml`, `assets/favicons/`, `assets/img/`, and `halloween-2026-recap/` static data/scripts.
+
+## Analytics (GA4)
+- Production builds inject GA4 `gtag.js` only when `PUBLIC_GA_MEASUREMENT_ID` matches `G-...` (set via GitHub Actions repository variable `vars.PUBLIC_GA_MEASUREMENT_ID` or local env).
 
 ## Deployment & CI/CD
-- **Production (`.github/workflows/main.yml`)**: On push to `main`, builds with `JEKYLL_ENV=production`, syncs `_site/` to AWS S3, and invalidates AWS CloudFront cache.
-- **Drafts (`publish-drafts.yml`)**: Builds unpublished/drafts to a separate staging S3 bucket (`https://content.nathanorick.com/drafts/`). Also supports `workflow_dispatch` to preview any branch (`gh workflow run publish-drafts.yml --ref <branch>`).
-- **Scheduled Posts (`schedule-posts.yml`)**: Daily GitHub Action cron at 06:00 UTC builds and deploys posts when their date is reached (`future: false`).
+- **Production (`.github/workflows/main.yml`)**: On push to `main`, builds `dist/` with Node 22 + pnpm, syncs to AWS S3, and invalidates AWS CloudFront.
+- **Drafts (`.github/workflows/publish-drafts.yml`)**: Runs `pnpm build:drafts` to staging S3 bucket (`https://content.nathanorick.com/drafts/`). Supports `workflow_dispatch` to preview any branch (`gh workflow run publish-drafts.yml --ref <branch>`).
+- **Scheduled Posts (`.github/workflows/schedule-posts.yml`)**: Daily cron at 06:00 UTC rebuilds and publishes scheduled posts once their `date` is reached.
 
 ## Critical Rules for Agents
 - **Always Preview Before Publishing**: Never push site changes directly to `main` without Nathan's approval. Push changes to a feature branch, run `gh workflow run publish-drafts.yml --ref <branch>`, wait for it to finish, and send Nathan the preview link (`https://content.nathanorick.com/drafts/`) before merging/pushing to `main`.
-- **`_config.yml` Exclude List**: Non-site markdown or repo root files (like `AGENTS.md`, `CLAUDE.md`, etc.) MUST be added to `exclude:` in `_config.yml`, otherwise Jekyll will compile and publish them as public pages.
-- **Preserve Postfile Structure**: Do not flatten post subfolders into loose files when images or assets belong to the post.
-- **Do Not Edit `_site/` Directly**: `_site/` is generated output.
+- **Preserve Trailing Slashes & URL Slugs**: Keep `trailingSlash: 'always'` and exact post slugs—Utterances comments and Google Apps Script reaction counts key off page URLs.
+- **Use `withBase()` for Internal Links**: Wrap internal URLs with `withBase()` from `@/utils/url` (or `<BaseLink>` in MDX) so `/drafts/` staging builds work cleanly.
+- **Do Not Edit `dist/` or `.astro/` Directly**: Both are generated output.
