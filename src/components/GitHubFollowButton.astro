@@ -1,0 +1,19 @@
+---
+export interface Props {
+  github: string;
+  showFollowerCount?: boolean;
+}
+
+const { github, showFollowerCount = true } = Astro.props;
+---
+
+<a
+  class="github-button"
+  href={`https://github.com/${github}`}
+  data-color-scheme="no-preference: light; light: light; dark: dark;"
+  data-size="large"
+  data-show-count={showFollowerCount ? 'true' : 'false'}
+  aria-label={`Follow @${github} on GitHub`}
+>
+  Follow @{github}
+</a>

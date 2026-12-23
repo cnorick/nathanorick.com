@@ -1,0 +1,23 @@
+---
+import Picture from '@/components/mdx/Picture.astro';
+import { getGalleryItems } from '@/utils/media';
+import { slugifyTag } from '@/utils/content';
+import '@/styles/_gallery.scss';
+
+export interface Props {
+  post: string;
+  folder?: string;
+  title?: string;
+}
+
+const { post, folder = 'gallery', title = 'Gallery' } = Astro.props;
+const items = getGalleryItems(post, folder);
+const headingId = slugifyTag(title);
+---
+
+<h2 id={headingId}>{title}</h2>
+<div class="gallery">
+  {items.map((item) => (
+    <Picture post={post} src={item.src} alt="" preset="gallery" />
+  ))}
+</div>

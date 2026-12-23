@@ -1,0 +1,24 @@
+---
+import { siteConfig } from '@/config';
+import Picture from '@/components/mdx/Picture.astro';
+import GitHubFollowButton from '@/components/GitHubFollowButton.astro';
+---
+
+<div class="author">
+  <Picture
+    src={siteConfig.author.avatar}
+    alt={siteConfig.author.username}
+    imgClass="author-avatar"
+    noLink={true}
+  />
+  <h2 class="author-name">{siteConfig.author.name}</h2>
+  <p class="author-bio" set:html={siteConfig.author.bioHtml} />
+  <div class="socials-buttons">
+    {siteConfig.author.github && (
+      <GitHubFollowButton
+        github={siteConfig.author.github}
+        showFollowerCount={siteConfig.author.showGithubFollowerCount}
+      />
+    )}
+  </div>
+</div>

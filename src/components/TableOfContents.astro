@@ -1,0 +1,79 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+export interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
+
+function buildTocHtml(items: MarkdownHeading[]): string {
+  if (items.length === 0) return '';
+  let html = '';
+  let lastDepth = 0;
+  let first = true;
+  let minDepth = items[0].depth;
+
+  for (const item of items) {
+    const depth = item.depth;
+    if (first) {
+      minDepth = depth;
+      html += '<ul>';
+      first = false;
+    } else if (depth > lastDepth) {
+      for (let i = lastDepth; i < depth; i++) {
+        html += '<ul>';
+      }
+    } else if (depth < lastDepth) {
+      for (let i = depth; i < lastDepth; i++) {
+        html += '</li></ul>';
+      }
+      html += '</li>';
+    } else {
+      html += '</li>';
+    }
+
+    const escapedText = item.text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    html += `<li><a href="#${item.slug}">${escapedText}</a>`;
+    lastDepth = depth;
+  }
+
+  for (let i = minDepth; i <= lastDepth; i++) {
+    html += '</li></ul>';
+  }
+  return html;
+}
+
+const tocHtml = buildTocHtml(tocHeadings);
+---
+
+{tocHeadings.length > 0 && (
+  <>
+    <div id="toc-container" class="toc-container">
+      <div id="toc-toggle-button" class="toc-top-row">
+        <div class="toc-title">Contents</div>
+        <button class="toc-expander" type="button" aria-label="Toggle table of contents"></button>
+      </div>
+      <div id="toc-content" class="toc-content" set:html={tocHtml} />
+    </div>
+    <script>
+      const container = document.getElementById('toc-container');
+      const toggleButton = document.getElementById('toc-toggle-button');
+      const content = document.getElementById('toc-content');
+      if (container && toggleButton && content) {
+        toggleButton.addEventListener('click', () => {
+          container.classList.toggle('active');
+          if (content.style.maxHeight) {
+            content.style.maxHeight = '';
+          } else {
+            content.style.maxHeight = `${content.scrollHeight}px`;
+          }
+        });
+      }
+    </script>
+  </>
+)}

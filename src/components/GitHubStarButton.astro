@@ -1,0 +1,33 @@
+---
+export interface Props {
+  user: string;
+  repo: string;
+  size?: 'large' | 'small';
+  showCount?: boolean | string;
+  text?: string;
+  standardIcon?: boolean;
+}
+
+const {
+  user,
+  repo,
+  size,
+  showCount = false,
+  text = 'Star',
+  standardIcon = false,
+} = Astro.props;
+
+const showCountStr = showCount === true || showCount === 'true' ? 'true' : 'false';
+---
+
+<a
+  class="github-button"
+  href={`https://github.com/${user}/${repo}`}
+  data-color-scheme="no-preference: light; light: light; dark: dark;"
+  data-icon={standardIcon ? undefined : 'octicon-star'}
+  data-size={size === 'large' ? 'large' : undefined}
+  data-show-count={showCountStr}
+  aria-label={`Star ${user}/${repo} on GitHub`}
+>
+  {text}
+</a>

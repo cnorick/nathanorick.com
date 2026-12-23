@@ -1,0 +1,133 @@
+---
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import TableOfContents from '@/components/TableOfContents.astro';
+import Reactions from '@/components/Reactions.astro';
+import Comments from '@/components/Comments.astro';
+import PostNav, { type NavItem } from '@/components/PostNav.astro';
+import { siteConfig } from '@/config';
+import { formatDisplayDate, formatNumericDate, slugifyTag } from '@/utils/content';
+import { withBase } from '@/utils/url';
+
+export interface Props {
+  title: string;
+  description?: string | null;
+  image?: string;
+  date?: Date;
+  modified?: Date | null;
+  tags?: string[];
+  headings?: MarkdownHeading[];
+  readingTimeMinutes?: number;
+  includeToc?: boolean;
+  reactions?: boolean;
+  comments?: boolean;
+  unpublished?: boolean;
+  fullWidth?: boolean;
+  forceTheme?: 'dark' | 'light';
+  previous?: NavItem;
+  next?: NavItem;
+  tweet?: string;
+}
+
+const {
+  title,
+  description,
+  image,
+  date,
+  modified,
+  tags = [],
+  headings = [],
+  readingTimeMinutes = 0,
+  includeToc = true,
+  reactions = true,
+  comments = true,
+  unpublished = false,
+  fullWidth = false,
+  forceTheme,
+  previous,
+  next,
+  tweet,
+} = Astro.props;
+---
+
+<BaseLayout
+  title={title}
+  description={description ?? undefined}
+  image={image}
+  fullWidth={fullWidth}
+  forceTheme={forceTheme}
+  isArticle={true}
+>
+  <div class="post">
+    <main class="page-content" aria-label="Content">
+      <article itemscope itemtype="https://schema.org/BlogPosting">
+        <header class="header">
+          {tags.length > 0 && (
+            <div class="tags">
+              <span itemprop="keywords">
+                {tags.map((tag, index) => (
+                  <>
+                    <a class="tag" href={withBase(`/tags/#${slugifyTag(tag)}`)}>
+                      {tag.toUpperCase()}
+                    </a>
+                    {index < tags.length - 1 ? ', ' : ''}
+                  </>
+                ))}
+              </span>
+            </div>
+          )}
+          <h1 class="header-title" itemprop="headline">{title}</h1>
+          {unpublished && (
+            <div class="alert alert-warning">
+              <b>Page Not Published</b>
+            </div>
+          )}
+          {date && (
+            <div class="post-meta">
+              <div class="date-and-author">
+                <time datetime={date.toISOString()} itemprop="datePublished">
+                  {formatDisplayDate(date)}
+                </time>
+                <span itemprop="author" itemscope itemtype="https://schema.org/Person">
+                  <span itemprop="name">{siteConfig.author.name}</span>
+                </span>
+              </div>
+              <span>
+                {readingTimeMinutes > 0 ? `${readingTimeMinutes} min read` : '< 1 min read'}
+              </span>
+              {modified && (
+                <time hidden datetime={modified.toISOString()} itemprop="dateModified">
+                  {formatDisplayDate(modified)}
+                </time>
+              )}
+              <span hidden itemprop="publisher" itemtype="Person">{siteConfig.author.name}</span>
+              {image && <span hidden itemprop="image">{image}</span>}
+            </div>
+          )}
+        </header>
+
+        {includeToc && <TableOfContents headings={headings} />}
+
+        <div class="page-content" itemprop="articleBody">
+          <slot />
+          {tweet && (
+            <p>
+              Comment this article on{' '}
+              <a href={`https://twitter.com/status/${tweet}`}>Twitter</a>.
+            </p>
+          )}
+        </div>
+      </article>
+
+      <hr class="divider" />
+
+      {reactions && <Reactions />}
+      {comments && <Comments />}
+    </main>
+
+    {modified && (
+      <small class="post-updated-at">updated on {formatNumericDate(modified)}</small>
+    )}
+    {(previous || next) && <PostNav previous={previous} next={next} />}
+  </div>
+</BaseLayout>

@@ -1,0 +1,32 @@
+---
+import { withBase } from '@/utils/url';
+
+export interface NavItem {
+  title: string;
+  url: string;
+}
+
+export interface Props {
+  previous?: NavItem;
+  next?: NavItem;
+}
+
+const { previous, next } = Astro.props;
+---
+
+{(previous || next) && (
+  <nav class="post-nav">
+    {previous && (
+      <a class="post-nav-item post-nav-prev" href={withBase(previous.url)}>
+        <div class="nav-arrow">Previous</div>
+        <span class="post-title">{previous.title}</span>
+      </a>
+    )}
+    {next && (
+      <a class="post-nav-item post-nav-next" href={withBase(next.url)}>
+        <div class="nav-arrow">Next</div>
+        <span class="post-title">{next.title}</span>
+      </a>
+    )}
+  </nav>
+)}

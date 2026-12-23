@@ -1,0 +1,97 @@
+---
+import { Picture as AstroPicture } from 'astro:assets';
+import { resolveImage, resolveVideo } from '@/utils/media';
+import { withBase } from '@/utils/url';
+
+export interface Props {
+  src: string;
+  post?: string;
+  alt?: string;
+  preset?: 'default' | 'gallery';
+  noLink?: boolean;
+  imgClass?: string;
+  loading?: 'lazy' | 'eager';
+}
+
+const {
+  src,
+  post,
+  alt = '',
+  preset = 'default',
+  noLink = false,
+  imgClass,
+  loading = preset === 'gallery' ? 'lazy' : undefined,
+} = Astro.props;
+
+const isVideo = /\.mp4$/i.test(src);
+
+let videoUrl: string | undefined;
+let imageMeta;
+
+if (isVideo) {
+  const resolved = resolveVideo(src, post);
+  videoUrl = resolved.videoUrl;
+  imageMeta = resolved.poster;
+} else {
+  imageMeta = resolveImage(src, post);
+}
+
+const maxWidth = imageMeta.width;
+const rawWidths = preset === 'gallery' ? [250, 500] : [400, 600, 800, 1000];
+const widths = [...new Set(rawWidths.filter((w) => w < maxWidth).concat(maxWidth > 0 ? [Math.min(maxWidth, preset === 'gallery' ? 500 : 1000)] : []))].sort((a, b) => a - b);
+
+const fallbackFormat =
+  imageMeta.format === 'png'
+    ? 'png'
+    : imageMeta.format === 'webp'
+      ? 'webp'
+      : 'jpeg';
+
+const sizes =
+  preset === 'gallery'
+    ? '(max-width: 1024px) 33vw, 250px'
+    : `(max-width: 768px) 100vw, ${Math.min(maxWidth, 800)}px`;
+
+const linkHref = isVideo ? videoUrl : !noLink ? imageMeta.src : undefined;
+const shouldWrapInLink = isVideo ? preset === 'gallery' : !noLink;
+---
+
+<div
+  class={`picture-container${isVideo ? ' gif-container' : ''}`}
+  data-ignore-click={isVideo && preset === 'gallery' ? 'true' : undefined}
+  data-video-src={isVideo ? videoUrl : undefined}
+>
+  {shouldWrapInLink && linkHref ? (
+    <a href={linkHref}>
+      <AstroPicture
+        src={imageMeta}
+        alt={alt}
+        formats={['webp']}
+        fallbackFormat={fallbackFormat}
+        widths={widths.length > 0 ? widths : undefined}
+        sizes={widths.length > 0 ? sizes : undefined}
+        quality={75}
+        loading={loading}
+        class={imgClass}
+      />
+    </a>
+  ) : (
+    <AstroPicture
+      src={imageMeta}
+      alt={alt}
+      formats={['webp']}
+      fallbackFormat={fallbackFormat}
+      widths={widths.length > 0 ? widths : undefined}
+      sizes={widths.length > 0 ? sizes : undefined}
+      quality={75}
+      loading={loading}
+      class={imgClass}
+    />
+  )}
+
+  {isVideo && (
+    <button class="play-button" type="button" aria-label={alt ? `Play video: ${alt}` : 'Play video'}>
+      <img src={withBase('/assets/img/play-icon.svg')} alt="" aria-hidden="true" />
+    </button>
+  )}
+</div>

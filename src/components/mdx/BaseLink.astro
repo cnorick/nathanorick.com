@@ -1,0 +1,12 @@
+---
+import { withBase } from '@/utils/url';
+
+export interface Props {
+  href: string;
+  class?: string;
+}
+
+const { href, class: className } = Astro.props;
+---
+
+<a href={withBase(href)} class={className}><slot /></a>
