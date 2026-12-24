@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'astro/config';
+import { unified } from '@astrojs/markdown-remark';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import rehypeSlug from 'rehype-slug';
@@ -71,9 +72,23 @@ function siteMediaPlugin() {
         filePath.startsWith(postsRoot) && /\/index\.mdx?$/i.test(filePath);
 
       const invalidate = () => {
-        const mod = server.moduleGraph.getModuleById(resolvedId);
-        if (mod) {
-          server.moduleGraph.invalidateModule(mod);
+        let invalidated = false;
+        if (server.environments) {
+          for (const env of Object.values(server.environments)) {
+            const mod = env.moduleGraph.getModuleById(resolvedId);
+            if (mod) {
+              env.moduleGraph.invalidateModule(mod);
+              invalidated = true;
+            }
+          }
+        } else {
+          const mod = server.moduleGraph.getModuleById(resolvedId);
+          if (mod) {
+            server.moduleGraph.invalidateModule(mod);
+            invalidated = true;
+          }
+        }
+        if (invalidated) {
           server.ws.send({ type: 'full-reload' });
         }
       };
@@ -147,6 +162,7 @@ export default defineConfig({
   site: siteUrl,
   base: siteBase,
   trailingSlash: 'always',
+  compressHTML: true,
   build: {
     format: 'directory',
   },
@@ -157,27 +173,32 @@ export default defineConfig({
     }),
   ],
   markdown: {
+    processor: unified({
+      rehypePlugins: [
+        rehypeSlug,
+        [
+          rehypeAutolinkHeadings,
+          {
+            behavior: 'prepend',
+            properties: {
+              className: ['anchor-head'],
+              ariaHidden: true,
+              tabIndex: -1,
+            },
+            content: [],
+          },
+        ],
+      ],
+    }),
     shikiConfig: {
       theme: 'github-dark',
     },
-    rehypePlugins: [
-      rehypeSlug,
-      [
-        rehypeAutolinkHeadings,
-        {
-          behavior: 'prepend',
-          properties: {
-            className: ['anchor-head'],
-            ariaHidden: true,
-            tabIndex: -1,
-          },
-          content: [],
-        },
-      ],
-    ],
   },
   vite: {
     plugins: [siteMediaPlugin()],
+    build: {
+      cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'],
+    },
     css: {
       preprocessorOptions: {
         scss: {
