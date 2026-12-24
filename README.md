@@ -1,6 +1,6 @@
 # nathanorick.com
 
-Personal technical blog and portfolio for Nathan Orick, built with [Astro 5](https://astro.build), TypeScript, Sass, and MDX.
+Personal technical blog and portfolio for Nathan Orick, built with [Astro 7](https://astro.build), TypeScript, Sass, and MDX.
 
 ## Features
 

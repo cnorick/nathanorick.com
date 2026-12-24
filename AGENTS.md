@@ -1,10 +1,10 @@
 # AGENTS.md
 
 ## Repository Overview
-Personal technical blog and portfolio for Nathan Orick ([nathanorick.com](https://nathanorick.com)). Built with Astro 5 using a customized Klisé-inspired theme, focusing on web development, IoT/Home Assistant, and interactive hardware projects.
+Personal technical blog and portfolio for Nathan Orick ([nathanorick.com](https://nathanorick.com)). Built with Astro 7 using a customized Klisé-inspired theme, focusing on web development, IoT/Home Assistant, and interactive hardware projects.
 
 ## Tech Stack & Dependencies
-- **Engine**: Astro 5, TypeScript, Node 22, pnpm
+- **Engine**: Astro 7, TypeScript, Node 22, pnpm
 - **Media Optimization**: `sharp` (via `astro:assets`) for WebP responsive images; H.264 `.mp4` + `.poster.jpg` for animated clips (replacing legacy GIFs)
 - **Styling & Highlighting**: Sass (`src/styles/`), Shiki syntax highlighter (`github-dark`)
 - **Integrations**: `@astrojs/mdx`, `@astrojs/rss`, `@astrojs/sitemap`, `rehype-slug`, `rehype-autolink-headings`
